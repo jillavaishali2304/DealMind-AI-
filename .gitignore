@@ -1,0 +1,36 @@
+# Local configuration and credentials
+.env
+.env.*
+/.dealmind-git/
+!.env.example
+!.env.public.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+.next/
+**/.next-build/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local databases and user data
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Temporary work and OS files
+tmp/
+.DS_Store
+Thumbs.db
+

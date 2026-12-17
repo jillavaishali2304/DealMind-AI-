@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Sign in and review the revenue dashboard",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": ["authentication startup and session restore", "dashboard reads private workspace database", "sample pipeline and risk signals"],
+    "description": "Verifies a signed-in seller can open a private workspace and see seeded pipeline and account context.",
+    "steps": [
+      "Sign in as a workspace user",
+      "Review the Executive Dashboard pipeline, risk alert, priority accounts, and memory stream",
+      "Open Deal Pipeline from the sidebar"
+    ],
+    "expected": "The dashboard shows sample customer opportunities and their values; the pipeline page shows the same signed-in user's deals."
+  },
+  {
+    "name": "Create a customer and retain opening context",
+    "viewport": "desktop",
+    "covers": ["customer creation", "opening opportunity creation", "durable customer memory", "persistence after refresh"],
+    "description": "Verifies an account and its opening memory remain available after refreshing the signed-in workspace.",
+    "steps": [
+      "Open Customer Intelligence and choose Add customer",
+      "Create a customer named Northstar Demo Buyer with industry Manufacturing, deal amount 125000, and business context Buyer requires a six-week pilot",
+      "Refresh the page and open Customer Intelligence"
+    ],
+    "expected": "Northstar Demo Buyer appears with a $125,000 opening opportunity and the six-week pilot requirement in its account context."
+  },
+  {
+    "name": "Retain a call and recall it in chat",
+    "viewport": "desktop",
+    "covers": ["call history create/read", "memory extraction and retention", "customer-grounded chat answer", "persistent chat history"],
+    "description": "Verifies a call note becomes memory evidence that the DealMind assistant recalls and saves in chat history.",
+    "steps": [
+      "Open Meeting Intelligence and choose Log a call",
+      "Select Vela Industrial, enter title Priya economics call, choose Call, and add notes Priya wants a nine-month payback and concise recap email",
+      "Save the interaction and open Ask DealMind",
+      "Ask What payback timeline matters to Priya?",
+      "Refresh the page and reopen Ask DealMind"
+    ],
+    "expected": "The call appears in history, DealMind answers with the nine-month payback context, and the saved chat exchange remains visible after refresh."
+  },
+  {
+    "name": "Re-score a deal and generate a grounded recovery follow-up",
+    "viewport": "mobile",
+    "covers": ["risk evidence and deal health score", "recovery recommendations", "personalized follow-up generation", "responsive workflow"],
+    "description": "Verifies a seller can refresh a risk score and generate a follow-up grounded in the selected customer memory on a narrow screen.",
+    "steps": [
+      "Sign in as a workspace user and open Risk Intelligence",
+      "Re-score Lumen Health's active deal and review its evidence and recovery actions",
+      "Open AI Follow-ups, select Lumen Health, and generate an email draft"
+    ],
+    "expected": "A numeric deal health score with evidence and recovery guidance appears, and the follow-up draft refers to Lumen Health's recorded intake-workflow context."
+  },
+  {
+    "name": "Invite a teammate into the shared private workspace",
+    "viewport": "desktop",
+    "covers": ["role-checked team member read", "secure teammate invitation", "invite acceptance", "shared workspace-scoped database access", "isolation for users without an invite"],
+    "description": "Verifies a workspace owner can invite a teammate, that the invitee shares the owner's workspace data, and an unrelated signed-in user remains isolated.",
+    "steps": [
+      "Actor A, the workspace owner, signs in and creates a customer named Team Shared Prospect with a unique budget note",
+      "Actor A opens Team Management and invites Actor B with the staff role",
+      "Actor B signs in using the invited email, follows the invitation, and accepts it",
+      "Actor B opens Customer Intelligence and searches for Team Shared Prospect",
+      "Actor C signs in with a separate uninvited account and searches for Team Shared Prospect"
+    ],
+    "expected": "Actor B sees Team Shared Prospect and its budget note in the shared workspace. Actor C cannot see the record or note."
+  }
+]

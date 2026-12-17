@@ -1,0 +1,14 @@
+{
+  "methods": ["google", "apple", "x", "email"],
+  "headline": "Remember every detail. Win the right deals.",
+  "subtitle": "Sign in to your private DealMind revenue workspace.",
+  "style": {
+    "mode": "dark",
+    "accentColor": "#347aff",
+    "backgroundColor": "#071426",
+    "panelColor": "#0d2037",
+    "textColor": "#eff5ff",
+    "fontFamily": "Manrope, system-ui, sans-serif",
+    "borderRadius": 14
+  }
+}

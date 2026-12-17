@@ -1,0 +1,79 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dealmind
+      POSTGRES_USER: dealmind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a long random hexadecimal POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dealmind -d dealmind"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [app]
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://dealmind:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/dealmind
+      CORS_ORIGINS: https://${DOMAIN:?Set DOMAIN in .env}
+      HINDSIGHT_BASE_URL: ${HINDSIGHT_BASE_URL:-}
+      HINDSIGHT_API_KEY: ${HINDSIGHT_API_KEY:-}
+      HINDSIGHT_API_PREFIX: ${HINDSIGHT_API_PREFIX:-/v1/default}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      QDRANT_URL: ${QDRANT_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [app]
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: /api
+        DEALMIND_API_INTERNAL: http://api:8000/api
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [app, edge]
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+      PUBLIC_ACCESS_USER: ${PUBLIC_ACCESS_USER:?Set PUBLIC_ACCESS_USER in .env}
+      PUBLIC_ACCESS_HASH: ${PUBLIC_ACCESS_HASH:?Set PUBLIC_ACCESS_HASH in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    networks: [edge]
+
+networks:
+  app:
+    internal: true
+  edge:
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dealmind
+      POSTGRES_USER: dealmind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dealmind-local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dealmind -d dealmind"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    restart: unless-stopped
+    profiles: ["vectors"]
+    volumes:
+      - qdrant_data:/qdrant/storage
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://dealmind:${POSTGRES_PASSWORD:-dealmind-local}@db:5432/dealmind
+      CORS_ORIGINS: http://localhost:3000
+      HINDSIGHT_BASE_URL: ${HINDSIGHT_BASE_URL:-}
+      HINDSIGHT_API_KEY: ${HINDSIGHT_API_KEY:-}
+      HINDSIGHT_API_PREFIX: ${HINDSIGHT_API_PREFIX:-/v1/default}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      QDRANT_URL: ${QDRANT_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
+        DEALMIND_API_INTERNAL: http://api:8000/api
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "3000:3000"
+volumes:
+  postgres_data:
+  qdrant_data:

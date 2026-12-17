@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	encode zstd gzip
+	basic_auth {
+		{$PUBLIC_ACCESS_USER} {$PUBLIC_ACCESS_HASH}
+	}
+	reverse_proxy web:3000
+}
